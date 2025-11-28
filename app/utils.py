@@ -5,22 +5,22 @@ from app.db.models import Document, Chunk
 from sqlalchemy.orm import Session
 import uuid
 
-
 upload_dir = Path(settings.upload_folder)
 upload_dir.mkdir(parents=True, exist_ok=True)
 
-# Check extension
+# Save uploaded file and return file path
 async def save_file(file):
     file_extension = Path(file.filename).suffix.lower()
     if file_extension not in [".pdf", ".txt"]:
-          raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Only PDF")
+          raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Only .pdf or .txt")
 
+    # 1. Define file path to save file
     file_path = upload_dir / file.filename
 
-    # Read the file asynchronously 
+    # 2. Read the file asynchronously 
     file_bytes = await file.read()
 
-    # Save the file
+    # 3. Save the file
     with open(file_path, "wb") as buffer:
             buffer.write(file_bytes)
     return file_path
@@ -37,7 +37,7 @@ def save_document_metadata(doc_id: uuid.UUID,
     document = Document(
         id=doc_id,
         filename=filename,
-        file_path=file_path,
+        file_path=str(file_path),
         total_pages=total_pages,
         total_chunks=total_chunks,
         chunking_strategy=chunking_strategy
@@ -56,7 +56,8 @@ def save_chunks_metadata(chunk_id: uuid.UUID,
                          page_number: int,
                          page_content: str,
                          vector_id: str,
-                         metadata_json: dict):
+                         metadata_json: dict,
+                         db: Session):
       chunk = Chunk(
             id=chunk_id, 
             document_id=doc_id,
@@ -66,6 +67,10 @@ def save_chunks_metadata(chunk_id: uuid.UUID,
             vector_id=vector_id,
             metadata_json=metadata_json
       )
+      db.add(chunk)
+      db.commit()
+      db.refresh(chunk)
+      return chunk
 
 
       

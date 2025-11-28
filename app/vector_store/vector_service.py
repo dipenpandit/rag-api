@@ -4,9 +4,9 @@ from app.vector_store.embeddings import get_cached_embeddings, get_embedding_siz
 from app.config import settings
 
 # Generate embedding
-def generate_embedding(page_content):
+def generate_embedding(text):
     emb_model = get_cached_embeddings()
-    return emb_model.encode(page_content)
+    return emb_model.encode(text).tolist()
 
 
 # Setup Qdrant Client

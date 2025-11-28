@@ -1,9 +1,9 @@
-# db/database.py
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
+from ..config import settings
 
 # Define database url: <dialect>://<username>:<password>@<host>:<port>/<database_name>
-SQLALCHEMY_DATABASE_URL = "sqlite:///./test.db"
+SQLALCHEMY_DATABASE_URL = f"postgresql://{settings.database_user}:{settings.database_password}@localhost:5432/{settings.database}"
 
 engine = create_engine(SQLALCHEMY_DATABASE_URL) 
 
@@ -14,4 +14,4 @@ def get_db():
     try:
         yield db
     finally:
-        db.close()
+        db.close() # always close your db

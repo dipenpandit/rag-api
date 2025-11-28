@@ -1,5 +1,6 @@
-from sqlalchemy import Column, Integer, String, ForeignKey, TIMESTAMP, Text, text
+from sqlalchemy import Column, Integer, String, DateTime, ForeignKey, Text, text
 from sqlalchemy.orm import declarative_base, relationship
+import datetime as dt
 from sqlalchemy.dialects.postgresql import UUID, JSONB
 import uuid
 
@@ -13,15 +14,13 @@ class Document(Base):
 
     id = Column(UUID(as_uuid=True),
                 primary_key=True,
-                default=uuid.uuid4)
-    filename = Column(String, index=True) 
-    file_path = Column(String) 
-    upload_timestamp = Column(TIMESTAMP(timezone=True),
-                              nullable=False,
-                              server_default=text('NOW()'))
-    total_pages = Column(Integer, nullable=False)
+                index=True)
+    filename = Column(String, nullable=False) 
+    file_path = Column(String, nullable=False)
+    upload_timestamp = Column(DateTime, default=dt.datetime.now(dt.timezone.utc))
+    total_pages = Column(Integer)
     total_chunks = Column(Integer, nullable=False)
-    chunking_strategy = Column(String, nullable=False)
+    chunking_strategy = Column(String, nullable=False, index=True)
 
 # 2. Chunk Metadata ORM model
 class Chunk(Base):
@@ -33,8 +32,8 @@ class Chunk(Base):
     document_id = Column(UUID(as_uuid=True),
                          ForeignKey("documents.id", ondelete="CASCADE"),
                          nullable=False)
-    chunk_index = Column(Integer, nullable=False)
-    page_number = Column(Integer, nullable=False)
+    chunk_index = Column(Integer, nullable=False, index=True)
+    page_number = Column(Integer, nullable=False, index=True)
     page_content = Column(Text, nullable=False)
-    vector_id = Column(String, nullable=False)
-    metadata_json = Column("metadata", JSONB, nullable=False)
+    vector_id = Column(String, nullable=False, index=True)
+    metadata_json = Column("metadata", JSONB)
