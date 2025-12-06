@@ -37,3 +37,16 @@ class Chunk(Base):
     page_content = Column(Text, nullable=False)
     vector_id = Column(String, nullable=False, index=True)
     metadata_json = Column("metadata", JSONB)
+
+# 3. Bookings ORM model
+class BookingInfo(Base):
+    __tablename__ = "bookings"
+
+    id = Column(UUID(as_uuid=True),
+                primary_key=True,
+                default=uuid.uuid4)
+    name = Column(String, nullable=True)
+    phone = Column(String, nullable=True)
+    email = Column(String, nullable=True)
+    date = Column(DateTime, nullable=True)
+    booking_timestamp = Column(DateTime, default=dt.datetime.now(dt.timezone.utc))

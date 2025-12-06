@@ -11,9 +11,8 @@ class Settings(BaseSettings):
     collection_name: str = "my_collection"
     upload_folder: str = "uploads"
     redis_host: str 
-    redis_port: int
-    redis_db: str
-    model_name: str = "gemini-2.0-flash"
+    redis_port: int 
+    model_name: str = "gpt-4o-mini"
 
     
     # Define config class

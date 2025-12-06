@@ -1,4 +1,4 @@
-from fastapi import HTTPException, status, File
+from fastapi import HTTPException, status
 from pathlib import Path
 from .config import settings
 from app.db.models import Document, Chunk
