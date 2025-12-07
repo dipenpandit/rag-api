@@ -20,7 +20,7 @@ class RetrievalAgent:
             max_retries=2
         )
         
-        # Define tools inside the constructor to access self.llm 
+        # Define tools insilde the constructor to access self.llm 
         @tool("check_booking_intent")  # tool name
         def check_booking_intent(user_message:str) -> Dict:
             """Check if the user wants to make a booking based on their message. Return 'booking' or 'query'."""
@@ -116,6 +116,15 @@ class RetrievalAgent:
             system_prompt=self.prompt,
             checkpointer=self.checkpointer,
         )
+    
+    def search(self, query: str) -> str:
+        """Process the user query using the retrieval agent."""
+        response = self.agent.stream(
+            {"input": query, "user_id": str(self.user_id)},
+            {"configurable": {"thread_id": uuid.uuid4()}},
+            stream_mode=["messages"]
+        )
+        return response
 
         
 

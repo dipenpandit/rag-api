@@ -4,5 +4,4 @@ notebook/
 uploads/
 
 *.pdf
-*.txt
 .env
