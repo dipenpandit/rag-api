@@ -8,9 +8,9 @@ from .. db import database
 import uuid
 from .. import schemas
 
-router = APIRouter()
+router = APIRouter(prefix="/data_ingestion", tags=["Data Ingestion"])
 
-@router.post("/data_ingestion/", response_model=schemas.DocumentOut, status_code=status.HTTP_201_CREATED)
+@router.post("/upload", response_model=schemas.DocumentOut, status_code=status.HTTP_201_CREATED)
 async def upload_file(file: UploadFile = File(...),
                       chunking: Literal["recursive", "token"] = "recursive", 
                       db: Session = Depends(database.get_db)):
@@ -42,7 +42,7 @@ async def upload_file(file: UploadFile = File(...),
         for idx, chunk in enumerate(chunks):
                 chunk_id = uuid.uuid4() 
                 embedding = generate_embedding(chunk.page_content)
-                point = create_points(chunk_id, embedding, chunk)
+                point = create_points(chunk_id, embedding, {"page_content": chunk.page_content, "metadata": chunk.metadata})
                 save_chunks_metadata(chunk_id=chunk_id,
                                      doc_id=doc_id,
                                      chunk_index=idx,
@@ -56,5 +56,5 @@ async def upload_file(file: UploadFile = File(...),
         client = create_collection()
         upsert_points(points, client)
 
-        # 5. Create metadata record    
+        # # 5. Create metadata record    
         return doc

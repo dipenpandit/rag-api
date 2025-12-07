@@ -2,6 +2,7 @@ from qdrant_client import QdrantClient, models
 from qdrant_client.models import Distance, PointStruct, VectorParams
 from app.vector_store.embeddings import get_cached_embeddings, get_embedding_size 
 from app.config import settings
+import uuid
 
 # Generate embedding
 def generate_embedding(text):
@@ -10,14 +11,14 @@ def generate_embedding(text):
 
 
 # Setup Qdrant Client
-def get_qdrant_client():
+def get_qdrant_client() -> QdrantClient:
     return QdrantClient(
         url="http://localhost:6333",
     )
 
 
 # Use this function to create the actual qdrant client object
-def create_collection(client=None):
+def create_collection(client=None) -> QdrantClient:
     client = client or get_qdrant_client()
     try:
         client.get_collection(settings.collection_name)
@@ -33,7 +34,7 @@ def create_collection(client=None):
 
 
 # Create points
-def create_points(chunk_id, embedding, metadata):
+def create_points(chunk_id: uuid.UUID, embedding, metadata) -> PointStruct:
     return PointStruct(
         id = str(chunk_id), 
         vector=embedding, 
@@ -42,7 +43,7 @@ def create_points(chunk_id, embedding, metadata):
 
 
 # Upsert points
-def upsert_points(points, client=None):
+def upsert_points(points, client=None) -> None:
     client = client or get_qdrant_client()
     
     # Upsert the points

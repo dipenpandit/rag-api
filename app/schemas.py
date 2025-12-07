@@ -1,5 +1,5 @@
-from pydantic import BaseModel
-from typing import Optional, List, Dict
+from pydantic import BaseModel, ConfigDict
+from typing import Optional
 from datetime import datetime 
 
 class DocumentOut(BaseModel):
@@ -12,11 +12,16 @@ class DocumentOut(BaseModel):
 
 class ChatMessage(BaseModel):
     """"Chat message schema"""
-    message: str
+    query: str
 
 class ChatResponse(BaseModel):
     """"Chat response schema"""
     response: str
+
+class SearchInput(BaseModel):
+    """Input schema for document search"""
+    intent: str
+    message: str
 
 
 class SaveBookingInfo(BaseModel):
@@ -25,4 +30,7 @@ class SaveBookingInfo(BaseModel):
     phone: Optional[str]
     email: Optional[str] 
     date: Optional[datetime]
+    
+    model_config = ConfigDict(from_attributes=True)
+
 

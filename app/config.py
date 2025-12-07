@@ -6,7 +6,8 @@ class Settings(BaseSettings):
     database_user: str
     database_password: str
     qdrant_url: str 
-    google_api_key: str
+    openrouter_api_key: str
+    openrouter_url: str
     batch_size : int = 500
     collection_name: str = "my_collection"
     upload_folder: str = "uploads"
